@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jireh & Jesus</title>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser-arcade-physics.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #2b0000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        canvas { border: 4px solid #fff; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+<script>
+const config = {
+    type: Phaser.AUTO,
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 800, height: 600 },
+    physics: { default: 'arcade' },
+    scene: { preload: preload, create: create, update: update }
+};
+
+let game = new Phaser.Game(config);
+let state = "INICIO", player, partner, barInner, barValue = 0, barDir = 1, combo = "";
+
+function preload() {
+    this.load.image('jireh', 'jireh.png');
+    this.load.image('jesus', 'jesus.png');
+    this.load.image('escuela', 'escuela.png');
+    this.load.image('bus_int', 'bus_interior.png');
+    this.load.image('bus_puerta', 'bus_parada.png');
+    this.load.image('beso_final', 'beso.png');
+}
+
+function create() {
+    drawInicio(this);
+}
+
+function update() {
+    if (state === "NIVEL3") {
+        barValue += 8 * barDir;
+        if (barValue > 280 || barValue < 0) barDir *= -1;
+        barInner.y = 440 - barValue;
+    }
+}
+
+function drawInicio(scene) {
+    scene.add.rectangle(400, 300, 800, 600, 0xff85a2); // Fondo rosa suave de inicio
+    scene.add.text(400, 200, 'Jireh & Jesus', { font: '40px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+    let btn = scene.add.rectangle(400, 400, 350, 80, 0xff4d4d).setInteractive();
+    scene.add.text(400, 400, 'INICIAR', { font: '18px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+    btn.on('pointerdown', () => startNivel1(scene));
+}
+
+function startNivel1(scene) {
+    state = "NIVEL1"; scene.children.removeAll();
+    // Ajuste de fondo para que no se vea "estirado"
+    let bg = scene.add.image(400, 300, 'escuela');
+    bg.setDisplaySize(800, 600); 
+
+    // Ajuste de personajes (Escalado a 0.3 para que no sean gigantes)
+    player = scene.add.image(100, 480, 'jireh').setScale(0.3).setOrigin(0.5, 1);
+    partner = scene.add.image(700, 480, 'jesus').setScale(0.3).setOrigin(0.5, 1);
+    
+    let btnR = scene.add.rectangle(400, 520, 80, 80, 0xff4d4d).setInteractive().setStrokeStyle(3, 0xffffff);
+    scene.add.text(400, 520, 'R', { font: '30px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+    btnR.on('pointerdown', () => {
+        player.x += 35;
+        if (player.x >= 600) startNivel2(scene);
+    });
+}
+
+function startNivel2(scene) {
+    state = "NIVEL2"; scene.children.removeAll();
+    scene.add.image(400, 300, 'bus_int').setDisplaySize(800, 600);
+    
+    // Cuadro negro semitransparente para que la pregunta se lea bien
+    scene.add.rectangle(400, 100, 700, 100, 0x000000, 0.7);
+    scene.add.text(400, 100, '¿Quién es el personaje político\nfavorito de mi mamá?', { font: '14px "Press Start 2P"', fill: '#fff', align: 'center' }).setOrigin(0.5);
+
+    const opts = ['A) AMLO', 'B) SAMUEL GARCIA', 'C) MADERITO'];
+    opts.forEach((t, i) => {
+        let b = scene.add.rectangle(400, 250 + (i*90), 550, 60, 0xff4d4d).setInteractive();
+        scene.add.text(400, 250 + (i*90), t, { font: '14px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+        b.on('pointerdown', () => {
+            if(i === 0) startNivel3(scene);
+            else {
+                let x = scene.add.text(400, 300, 'X', { font: '250px Arial', fill: '#ff0000' }).setOrigin(0.5);
+                scene.time.delayedCall(800, () => x.destroy());
+            }
+        });
+    });
+}
+
+function startNivel3(scene) {
+    state = "NIVEL3"; scene.children.removeAll();
+    scene.add.image(400, 300, 'bus_puerta').setDisplaySize(800, 600);
+    
+    scene.add.rectangle(400, 60, 600, 50, 0x000000, 0.7);
+    scene.add.text(400, 60, 'DETÉN LA BARRA EN VERDE', { font: '16px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+    
+    scene.add.rectangle(400, 320, 60, 300, 0x333333);
+    scene.add.rectangle(400, 320, 60, 50, 0x00ff00);
+    barInner = scene.add.rectangle(400, 460, 70, 15, 0xffffff);
+    scene.input.on('pointerdown', () => {
+        if(state === "NIVEL3" && barValue > 120 && barValue < 180) startNivel4(scene);
+    });
+}
+
+function startNivel4(scene) {
+    state = "NIVEL4"; scene.children.removeAll();
+    scene.add.rectangle(400, 300, 800, 600, 0xffb6c1); // Fondo rosa pastel
+    
+    player = scene.add.image(320, 350, 'jireh').setScale(0.35);
+    partner = scene.add.image(480, 350, 'jesus').setScale(0.35);
+    
+    let disp = scene.add.text(400, 100, 'FECHA: ________', { font: '18px "Press Start 2P"', fill: '#fff', backgroundColor: '#000' }).setOrigin(0.5);
+
+    const nums = ['1','2','3','4','5','6','7','8','9','0'];
+    nums.forEach((n, i) => {
+        let x = 130 + (i % 5) * 130, y = 480 + (Math.floor(i / 5)) * 80;
+        let b = scene.add.rectangle(x, y, 110, 65, 0xff4d4d).setInteractive();
+        scene.add.text(x, y, n, { font: '20px "Press Start 2P"', fill: '#fff' }).setOrigin(0.5);
+        b.on('pointerdown', () => {
+            combo += n; disp.setText('FECHA: ' + combo);
+            if(combo === "07072024") showFinal(scene);
+            if(combo.length >= 8 && combo !== "07072024") { combo = ""; disp.setText('FECHA: ________'); }
+        });
+    });
+}
+
+function showFinal(scene) {
+    state = "FINAL"; scene.children.removeAll();
+    scene.add.rectangle(400, 300, 800, 600, 0xff85a2);
+    
+    let heart = scene.add.text(400, 240, '❤', { font: '450px Arial', fill: '#ff4d4d' }).setOrigin(0.5).setAlpha(0.5);
+    scene.tweens.add({ targets: heart, scale: 1.15, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+
+    // La imagen del beso un poco más pequeña y centrada
+    scene.add.image(400, 240, 'beso_final').setScale(0.5);
+    
+    let msg = "Gracias por estar para mi en cada momento,\neres lo mas bonito que tengo en mi vida\ny te voy a amar por toda la eternidad\nmi ranita bonita <3";
+    scene.add.text(400, 480, msg, { font: '12px "Press Start 2P"', fill: '#fff', align: 'center', wordWrap: { width: 700 } }).setOrigin(0.5);
+
+    scene.time.addEvent({
+        delay: 250,
+        callback: () => {
+            let h = scene.add.text(Phaser.Math.Between(0, 800), -50, '💗', { font: '24px Arial' });
+            scene.physics.add.existing(h);
+            h.body.setVelocityY(Phaser.Math.Between(150, 250));
+        }, loop: true
+    });
+}
+</script>
+</body>
+</html>
